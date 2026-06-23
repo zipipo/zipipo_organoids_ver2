@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organoid & Cell Culture Log</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+:root{--bg:#F8FAFC;--sur:#fff;--pri:#3B82F6;--psoft:#EFF6FF;--tx:#1E293B;--sub:#64748B;--bd:#E2E8F0;}
+*{box-sizing:border-box;}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--tx);margin:0;padding:15px;line-height:1.3;}
+.wrap{max-width:1340px;margin:0 auto;}
+
+/* HEADER */
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;flex-wrap:wrap;gap:8px;}
+.hdr h1{font-size:1.18rem;font-weight:700;margin:0;color:#0F172A;}
+.hdr-r{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{font-family:inherit;font-weight:600;cursor:pointer;border-radius:4px;padding:0 11px;border:none;
+     transition:opacity .1s;font-size:.79rem;height:30px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;}
+.btn:hover{opacity:.78;}
+.btn-pri{background:var(--pri);color:#fff;}
+.btn-out{background:#fff;border:1px solid var(--bd);color:var(--sub);}
+.btn-edt{background:#F1F5F9;color:#475569;border:1px solid var(--bd);}
+.btn-fin{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;}
+.btn-del{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;}
+
+/* STOCK BANNER */
+#stockBanner{margin-bottom:10px;}
+.sc-card{background:#FFF7ED;border:1px solid #FED7AA;border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+.sc-title{font-size:.79rem;font-weight:700;color:#9A3412;white-space:nowrap;padding-top:3px;}
+.sc-item{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #FED7AA;border-radius:5px;padding:6px 10px;min-width:185px;}
+.sc-lbl{font-size:.76rem;font-weight:700;color:#9A3412;}
+.sc-sub{font-size:.72rem;color:#B45309;}
+.sc-chk{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #FED7AA;border-radius:4px;
+        padding:3px 8px;font-size:.75rem;cursor:pointer;transition:.1s;user-select:none;}
+.sc-chk:hover{background:#FFF7ED;}
+.sc-chk.done{background:#F1F5F9;border-color:#E2E8F0;color:#94A3B8;text-decoration:line-through;}
+.sc-chk input{cursor:pointer;accent-color:#EA580C;}
+
+/* ═══ DASHBOARD (well board) ═══ */
+#dash{margin-bottom:12px;}
+.dash-card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;}
+.dash-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.dash-ttl{font-size:.82rem;font-weight:700;color:var(--tx);letter-spacing:.01em;}
+.dash-totals{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.dt-pill{display:inline-flex;align-items:baseline;gap:5px;}
+.dt-pill .dt-num{font-size:1.15rem;font-weight:800;line-height:1;color:#0F172A;}
+.dt-pill .dt-lbl{font-size:.72rem;font-weight:600;color:var(--sub);}
+.dt-pill.warn .dt-num{color:#B45309;}
+.dt-pill.warn .dt-lbl{color:#B45309;}
+.dt-pill.due .dt-num{color:#B91C1C;}
+.dt-pill.due .dt-lbl{color:#B91C1C;}
+
+/* type sections */
+.dash-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;}
+.dtype{border:1px solid var(--bd);border-radius:7px;overflow:hidden;}
+.dtype-hd{padding:7px 11px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.8rem;}
+.dtype-hd .dh-r{font-size:.74rem;font-weight:600;opacity:.85;}
+.dtype-body{padding:4px 0;}
+.dline{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 11px;border-top:1px solid #F1F5F9;}
+.dline:first-child{border-top:none;}
+.dline-name{font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.dline-pd{font-size:.71rem;color:var(--sub);font-weight:500;}
+.dline-well{font-size:.76rem;font-weight:700;color:#166534;white-space:nowrap;}
+.mc-tag{font-size:.69rem;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap;text-align:center;min-width:46px;}
+.mc-ok{background:#DCFCE7;color:#15803D;}
+.mc-warn{background:#FEF3C7;color:#B45309;}
+.mc-due{background:#FEE2E2;color:#B91C1C;}
+
+/* ENTRY CARD */
+.card{background:var(--sur);border-radius:6px;border:1px solid var(--bd);margin-bottom:11px;box-shadow:0 1px 2px rgba(0,0,0,.02);}
+.card-hd{padding:9px 12px;border-bottom:1px solid var(--bd);font-weight:700;background:#F8FAFC;font-size:.87rem;}
+.eform{padding:12px;background:var(--psoft);display:flex;flex-direction:column;gap:9px;}
+.frow{display:grid;gap:9px;align-items:end;}
+.r1{grid-template-columns:1.6fr 1.6fr 1fr;}
+.r2{grid-template-columns:1fr .75fr .75fr 1.9fr 64px;}
+label{display:block;font-size:.72rem;color:#475569;margin-bottom:3px;font-weight:600;}
+input,select,textarea{width:100%;padding:4px 8px;border:1px solid #CBD5E1;border-radius:4px;font-family:inherit;font-size:.83rem;}
+input,select{height:31px;}
+textarea{resize:vertical;min-height:31px;line-height:1.45;}
+.dgrp{display:flex;gap:5px;align-items:center;}
+.dgrp input{flex:1;}
+#bulkTags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.dtag{background:#E2E8F0;padding:2px 7px;border-radius:4px;font-size:.72rem;display:flex;align-items:center;gap:4px;}
+.dtx{cursor:pointer;color:#64748B;font-weight:700;}.dtx:hover{color:#DC2626;}
+.prev-bar{padding:7px 12px;font-size:.82rem;color:var(--pri);font-weight:600;background:#fff;min-height:31px;border-bottom:1px solid var(--bd);}
+
+/* STOCK INLINE */
+#stockInline{display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;padding:7px 10px;}
+#stockInline>label{color:#9A3412;margin-bottom:5px;}
+.si-row{display:flex;gap:14px;flex-wrap:wrap;}
+.si-row label{font-size:.75rem;display:flex;align-items:center;gap:4px;color:#475569;font-weight:500;cursor:pointer;margin:0;}
+.si-row input{width:auto;height:auto;}
+
+/* SECTION TITLES */
+.sec{font-size:.95rem;font-weight:700;margin:18px 0 7px;}
+.sec.dim{color:var(--sub);}
+.arch-row{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;}
+.arch-arr{font-size:.82rem;transition:transform .2s;display:inline-block;}
+.arch-open .arch-arr{transform:rotate(90deg);}
+#archCount{font-size:.77rem;font-weight:500;color:#94A3B8;}
+
+/* TIMELINE */
+.tl-wrap{margin-bottom:9px;border:1px solid var(--bd);border-radius:5px;overflow:hidden;}
+.tl-hdr{padding:8px 12px;font-weight:700;font-size:.83rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.tl-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tl-body{overflow:hidden;transition:max-height .25s ease;}
+.tl-body.col{max-height:0!important;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;text-align:left;background:#fff;table-layout:fixed;}
+th{padding:6px 8px;background:#F8FAFC;color:var(--sub);font-size:.71rem;border-bottom:1px solid var(--bd);}
+td{padding:6px 8px;border-bottom:1px solid var(--bd);font-size:.78rem;vertical-align:top;word-break:break-word;}
+.mcell{white-space:pre-line;}
+
+/* BADGES */
+.badge{padding:2px 6px;border-radius:4px;font-size:.7rem;font-weight:600;display:inline-block;white-space:nowrap;border:1px solid transparent;}
+.bm{background:#E0F2FE;color:#0284C7;border-color:#BAE6FD;}
+.bsp{background:#FFEDD5;color:#C2410C;border-color:#FED7AA;}
+.br{background:#D1FAE5;color:#059669;border-color:#A7F3D0;}
+.bpl{background:#F3E8FF;color:#7E22CE;border-color:#E9D5FF;}
+.bst{background:#FCE7F3;color:#BE185D;border-color:#FBCFE8;}
+.bf{background:#F1F5F9;color:#475569;border-color:#CBD5E1;}
+.bo{background:#FEF9C3;color:#A16207;border-color:#FEF08A;}
+.bsd{background:#CCFBF1;color:#0F766E;border-color:#99F6E4;}
+
+.pb{padding:2px 6px;border-radius:4px;font-weight:700;font-size:.77rem;display:inline-block;border:1px solid transparent;}
+.p0{background:#F1F5F9;color:#475569;border-color:#E2E8F0;}
+.p1{background:#E0F2FE;color:#0284C7;border-color:#BAE6FD;}
+.p2{background:#D1FAE5;color:#059669;border-color:#A7F3D0;}
+.p3{background:#FEF3C7;color:#D97706;border-color:#FDE68A;}
+.p4{background:#EDE9FE;color:#7C3AED;border-color:#DDD6FE;}
+.p5{background:#FCE7F3;color:#DB2777;border-color:#FBCFE8;}
+.p6{background:#E0E7FF;color:#4F46E5;border-color:#C7D2FE;}
+.p7{background:#CCFBF1;color:#0D9488;border-color:#99F6E4;}
+.p8{background:#FEE2E2;color:#DC2626;border-color:#FECACA;}
+.p9{background:#FFEDD5;color:#EA580C;border-color:#FED7AA;}
+.ph{background:#1E293B;color:#F8FAFC;border-color:#0F172A;}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);justify-content:center;
+       align-items:flex-start;z-index:300;padding:20px;overflow-y:auto;}
+.modal.open{display:flex;}
+.mbox{background:#fff;padding:20px;border-radius:6px;width:600px;max-width:100%;
+      box-shadow:0 12px 30px rgba(0,0,0,.15);margin:auto;display:flex;flex-direction:column;max-height:calc(100vh - 40px);}
+.mscroll{overflow-y:auto;flex:1;padding-right:2px;}
+.mbox h2{margin:0 0 13px;font-size:1.02rem;border-bottom:1px solid #E2E8F0;padding-bottom:9px;flex-shrink:0;}
+.mfoot{padding-top:11px;border-top:1px solid var(--bd);flex-shrink:0;margin-top:12px;}
+.tbl-btn{background:#F8FAFC;border:1px solid #E2E8F0;color:#475569;border-radius:4px;cursor:pointer;font-size:.7rem;padding:3px 6px;font-weight:600;transition:.1s;}
+.tbl-btn:hover{background:#E2E8F0;}
+
+/* ═══ MICROSCOPE FILENAME PANEL ═══ */
+.micro-mag-chip{cursor:pointer;user-select:none;padding:4px 12px;border-radius:14px;font-size:.78rem;font-weight:700;transition:.1s;}
+.micro-card{border:1px solid var(--bd);border-radius:7px;overflow:hidden;margin-bottom:9px;}
+.micro-hd{padding:7px 11px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.83rem;gap:8px;flex-wrap:wrap;}
+.micro-hd .mh-r{display:flex;align-items:center;gap:8px;}
+.micro-line-copy{background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.08);border-radius:4px;cursor:pointer;font-size:.7rem;padding:3px 8px;font-weight:700;}
+.micro-line-copy:hover{background:#fff;}
+.micro-body{padding:5px 0;}
+.micro-name{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 11px;border-top:1px solid #F1F5F9;cursor:pointer;transition:.1s;}
+.micro-name:first-child{border-top:none;}
+.micro-name:hover{background:#F8FAFC;}
+.mm-txt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;color:#0F172A;word-break:break-all;}
+.mm-copy{font-size:.72rem;font-weight:700;color:#3B82F6;white-space:nowrap;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <h1>Organoid & Cell Culture Log</h1>
+  <div class="hdr-r">
+    <input type="file" id="csvFile" style="display:none;" accept=".csv" onchange="importCSV(event)">
+    <button class="btn btn-out" onclick="cleanBroken()" style="color:#B91C1C;border-color:#FECACA;">깨진 라인 정리</button>
+    <button class="btn btn-out" onclick="document.getElementById('csvFile').click()">CSV 복원</button>
+    <button class="btn btn-out" onclick="openLineModal()">Cell Line 관리</button>
+    <button class="btn btn-out" onclick="exportCSV()">CSV 저장</button>
+  </div>
+</div>
+
+<div id="stockBanner"></div>
+
+<div id="dash"></div>
+
+<div class="card">
+  <div class="card-hd">데일리 작업 기록</div>
+  <div class="eform">
+    <div class="frow r1">
+      <div>
+        <label>작업 날짜 (다중 추가 가능)</label>
+        <div class="dgrp">
+          <input type="date" id="logDate">
+          <button class="btn btn-out" onclick="addBulkDate()">날짜 추가</button>
+        </div>
+        <div id="bulkTags"></div>
+      </div>
+      <div><label>라인 선택</label><select id="lineSelect" onchange="previewDay()"></select></div>
+      <div><label>수행 액션</label>
+        <select id="logAction" onchange="onActChange()">
+          <option value="Media Change">Media Change</option>
+          <option value="Split">Split (P+1, d0)</option>
+          <option value="Reseeding">Reseeding (d 누적)</option>
+          <option value="Pellet 제작">Pellet 제작</option>
+          <option value="Stock 제작">Stock 제작</option>
+          <option value="Observation">Observation</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow r2">
+      <div><label>과정/Ratio</label><input type="text" id="logDet" placeholder="1:4 등"></div>
+      <div><label>최종 Well</label><input type="number" id="logWells" min="0"></div>
+      <div><label>Stock (vial)</label><input type="number" id="logStocks" min="0"></div>
+      <div><label>메모 (엔터=줄바꿈)</label><textarea id="logMemo" rows="1" placeholder="특이사항"></textarea></div>
+      <button class="btn btn-pri" onclick="saveDailyLog()">기록</button>
+    </div>
+    <div id="stockInline">
+      <label>Stock 후처리 예정 항목 (기록 후 배너에 표시)</label>
+      <div class="si-row">
+        <label><input type="checkbox" id="chkLN2"> LN2 tank 이동 (다음날)</label>
+        <label><input type="checkbox" id="chkDB"> DB 업데이트</label>
+      </div>
+    </div>
+  </div>
+  <div class="prev-bar" id="prevArea">라인을 선택하면 P/D 상태가 미리 계산됩니다.</div>
+</div>
+
+<div class="sec">진행 중인 배양 타임라인</div>
+<div id="activeTL"></div>
+
+<div class="sec dim">
+  <div class="arch-row" id="archRow" onclick="toggleArch()">
+    <span class="arch-arr" id="archArr">&#9654;</span>
+    <span>완료된 기록 (Archive)</span>
+    <span id="archCount"></span>
+  </div>
+</div>
+<div id="doneTL" style="display:none;"></div>
+
+</div>
+
+<div id="lineModal" class="modal">
+  <div class="mbox">
+    <h2>Cell Line 관리</h2>
+    <div class="mscroll">
+      <div style="background:#F8FAFC;padding:13px;border-radius:6px;border:1px solid #E2E8F0;margin-bottom:13px;">
+        <input type="hidden" id="elId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;">
+          <div><label>환자 번호 / 라인명</label><input type="text" id="elPid" placeholder="HCC26 (2nd, Big)"></div>
+          <div><label>종류 (직접 입력)</label><input type="text" id="elType" placeholder="PHH-org, Tumor-org 등"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:9px;">
+          <div><label>최초 시작 P</label><input type="number" id="elP" value="0" min="0"></div>
+          <div><label>누적 d (base)</label><input type="number" id="elBase" value="0" min="0"></div>
+          <div><label>초기 Well</label><input type="number" id="elWells" value="0" min="0"></div>
+        </div>
+        <div><label style="color:#D97706;">기준 날짜 (최초 seeding일)</label><input type="date" id="elStart"></div>
+        <div style="display:flex;gap:7px;margin-top:13px;">
+          <button class="btn btn-pri" style="flex:1;" onclick="saveLine()">저장 (이후 타임라인 자동 재계산)</button>
+          <button class="btn btn-out" onclick="resetLineForm()">취소</button>
+        </div>
+      </div>
+      <div id="lineList"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-out" style="width:100%;" onclick="closeLineModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="logModal" class="modal">
+  <div class="mbox" style="width:560px;">
+    <h2>기록 수정</h2>
+    <div class="mscroll">
+      <input type="hidden" id="eid">
+      <div style="background:#F8FAFC;padding:13px;border-radius:6px;border:1px solid #E2E8F0;display:grid;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label>날짜</label><input type="date" id="eDate"></div>
+          <div><label>액션</label>
+            <select id="eAct">
+              <option>Seeded</option><option>Media Change</option><option>Split</option>
+              <option>Reseeding</option><option>Pellet 제작</option><option>Stock 제작</option>
+              <option>Observation</option><option>Finish (완료)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label style="color:#7C3AED;">P (수동수정 가능)</label><input type="number" id="eP" min="0"></div>
+          <div><label style="color:#7C3AED;">D (수동수정 가능)</label><input type="text" id="eD" placeholder="d5 또는 d10+3"></div>
+        </div>
+        <div style="background:#EFF6FF;border:1px solid #BAE6FD;border-radius:4px;padding:7px 10px;font-size:.76rem;color:#1D4ED8;line-height:1.5;">
+          기록 수정 시 <strong>해당 로그만 변경</strong>되며, 다른 타임라인에는 영향을 주지 않습니다.
+        </div>
+        <div style="height:1px;background:#E2E8F0;"></div>
+        <div><label>과정/Ratio</label><input type="text" id="eDet"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label>최종 Well</label><input type="number" id="eWells"></div>
+          <div><label>Stock 수 (vial)</label><input type="number" id="eStocks"></div>
+        </div>
+        <div><label>메모</label><textarea id="eMemo" rows="3"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot" style="display:flex;gap:7px;">
+      <button class="btn btn-pri" style="flex:1;" onclick="updateLog(false)">수정 저장 (해당 로그만)</button>
+      <button class="btn btn-out" style="flex:1; border-color:var(--pri); color:var(--pri);" onclick="updateLog(true)">저장 후 타임라인 전체 재계산</button>
+      <button class="btn btn-del" onclick="deleteLog()">삭제</button>
+      <button class="btn btn-out" onclick="closeLogModal()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MICROSCOPE FILENAME MODAL ═══ -->
+<div id="microModal" class="modal">
+  <div class="mbox" style="width:660px;">
+    <h2>현미경 사진 정리 — 파일명 생성</h2>
+    <div class="mscroll">
+      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:11px 13px;margin-bottom:12px;">
+        <div>
+          <label>촬영 날짜</label>
+          <input type="date" id="microDate" onchange="renderMicroList()" style="height:32px;">
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>배율 선택</label>
+          <div id="microMagChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <button class="btn btn-pri" onclick="copyAllMicro(this)">전체 복사</button>
+      </div>
+      <div style="font-size:.74rem;color:#94A3B8;margin-bottom:9px;line-height:1.5;">
+        · 형식: <code>날짜_환자_타입_p값_d값_배율</code> (well·100pi 등은 직접 추가)<br>
+        · 날짜를 바꾸면 현재 배양 중인 라인의 P / D 가 그 날짜 기준으로 자동 재계산됩니다.<br>
+        · 파일명을 클릭하면 클립보드에 복사됩니다.
+      </div>
+      <div id="microList"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-out" style="width:100%;" onclick="closeMicroModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+let lines       = JSON.parse(localStorage.getItem('orgLinesV2'))   || [];
+let logs        = JSON.parse(localStorage.getItem('orgLogsV2'))    || [];
+let stockChecks = JSON.parse(localStorage.getItem('orgStockChks')) || [];
+let archOpen    = false;
+
+let microMags   = ['4x','10x','20x'];
+const ALL_MAGS  = ['4x','10x','20x'];
+
+document.getElementById('logDate').valueAsDate = new Date();
+document.getElementById('elStart').valueAsDate = new Date();
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+const parseP = s => (s===null||s===undefined)?0:(parseInt(String(s).replace(/[^0-9]/g,''))||0);
+
+function parseD(str){
+  if(!str||str==='END'||str==='-') return null;
+  const s=String(str).replace(/^d/i,'');
+  if(s.includes('+')){const[a,b]=s.split('+');return{base:parseInt(a)||0,diff:parseInt(b)||0};}
+  return{base:0,diff:parseInt(s)||0};
+}
+
+function calcDayStr(line,targetDate){
+  if(line.isCompleted&&line.finishDate) return line.finishDayStr||'END';
+  const start=new Date(line.startDate),tgt=targetDate?new Date(targetDate):new Date();
+  start.setHours(0,0,0,0);tgt.setHours(0,0,0,0);
+  const diff=Math.floor((tgt-start)/86400000);
+  return line.baseDay>0?`d${line.baseDay}+${diff}`:`d${diff}`;
+}
+
+const pCls = n=>{const v=parseP(n);return v<=9?'p'+v:'ph';};
+
+function badgeCls(a){
+  if(!a) return 'bo';
+  const l=a.toLowerCase();
+  if(l==='seeded') return 'bsd';
+  if(l.includes('media')) return 'bm';
+  if(l.includes('split')) return 'bsp';
+  if(l.includes('reseed')) return 'br';
+  if(l.includes('pellet')) return 'bpl';
+  if(l.includes('stock')) return 'bst';
+  if(l.includes('finish')||l.includes('완료')) return 'bf';
+  return 'bo';
+}
+
+const isFin = a=>!!(a&&(a.includes('Finish')||a.includes('완료')));
+const isSeed= a=>!!(a&&(a==='Seeded'||a==='Initial Seeding'));
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const uid   = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const today = ()=>new Date().toISOString().split('T')[0];
+const isoD  = s => { try { return new Date(s).toISOString(); } catch(e) { return new Date().toISOString(); } };
+
+// ══════════════════════════════════════════
+//  COLOR MAP
+// ══════════════════════════════════════════
+const PAL=[
+  {bg:'#E0F2FE',tx:'#0369A1',bd:'#BAE6FD',hbg:'#DBEAFE',ht:'#1D4ED8'},
+  {bg:'#FFEDD5',tx:'#9A3412',bd:'#FED7AA',hbg:'#FED7AA',ht:'#7C2D12'},
+  {bg:'#F3E8FF',tx:'#6B21A8',bd:'#E9D5FF',hbg:'#EDE9FE',ht:'#5B21B6'},
+  {bg:'#D1FAE5',tx:'#065F46',bd:'#A7F3D0',hbg:'#CCFBF1',ht:'#134E4A'},
+  {bg:'#FCE7F3',tx:'#9D174D',bd:'#FBCFE8',hbg:'#FCE7F3',ht:'#831843'},
+  {bg:'#FEF3C7',tx:'#78350F',bd:'#FDE68A',hbg:'#FEF9C3',ht:'#713F12'},
+  {bg:'#E0E7FF',tx:'#3730A3',bd:'#C7D2FE',hbg:'#E0E7FF',ht:'#312E81'},
+  {bg:'#CCFBF1',tx:'#134E4A',bd:'#99F6E4',hbg:'#CCFBF1',ht:'#0F766E'},
+];
+const DONE={bg:'#F1F5F9',tx:'#475569',bd:'#E2E8F0',hbg:'#F1F5F9',ht:'#475569'};
+let tcm={};
+function rebuildColors(){tcm={};let i=0;lines.forEach(l=>{if(!(l.type in tcm)){tcm[l.type]=PAL[i%PAL.length];i++;}});}
+const getC=(type,done)=>done?DONE:(tcm[type]||PAL[0]);
+
+// ══════════════════════════════════════════
+//  MC DAYS
+// ══════════════════════════════════════════
+function mcDays(line){
+  if(line.isCompleted) return null;
+  const rel=logs.filter(l=>l.lineId===line.id&&(l.action==='Media Change'||(l.action||'').includes('Split')))
+    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!rel.length) return null;
+  const last=new Date(rel[0].date),now=new Date();
+  now.setHours(0,0,0,0);last.setHours(0,0,0,0);
+  const d=Math.floor((now-last)/86400000);
+  const cls=d<=2?'mc-ok':d===3?'mc-warn':'mc-due';
+  return{days:d,cls};
+}
+
+function latestWell(line){
+  const w=logs.filter(l=>l.lineId===line.id&&l.finalWells!==''&&l.finalWells!=null)
+    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return w.length?w[0].finalWells:(line.initialWells||'');
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  const el=document.getElementById('dash');
+  const active=lines.filter(l=>!l.isCompleted);
+  const microBtn=`<button class="btn btn-out" style="border-color:#BFDBFE;color:#2563EB;background:#EFF6FF;font-weight:700;" onclick="openMicroModal()">현미경 사진 정리</button>`;
+
+  if(!active.length){
+    el.innerHTML=`<div class="dash-card">
+      <div class="dash-top">
+        <div class="dash-ttl">현재 배양 현황</div>
+        <div class="dash-totals">${microBtn}</div>
+      </div>
+      <div style="color:#94A3B8;font-size:.82rem;padding:4px 0;">현재 진행 중인 배양 라인이 없습니다.</div>
+    </div>`;
+    return;
+  }
+
+  const groups={};
+  let totalLines=active.length;
+  let mcWarn=0, mcDue=0; 
+
+  active.forEach(l=>{
+    if(!groups[l.type]) groups[l.type]={count:0,wells:0,lines:[]};
+    groups[l.type].count++;
+    const w=parseInt(latestWell(l))||0;
+    groups[l.type].wells+=w;
+    const mc=mcDays(l);
+    if(mc){ if(mc.cls==='mc-warn') mcWarn++; if(mc.cls==='mc-due') mcDue++; }
+    groups[l.type].lines.push({label:l.patientId,well:w,p:l.passage,day:calcDayStr(l),mc});
+  });
+
+  let totals=`<div class="dt-pill"><span class="dt-num">${totalLines}</span><span class="dt-lbl">배양 라인</span></div>`;
+  if(mcWarn>0) totals+=`<div class="dt-pill warn"><span class="dt-num">${mcWarn}</span><span class="dt-lbl">MC 3일차</span></div>`;
+  if(mcDue>0)  totals+=`<div class="dt-pill due"><span class="dt-num">${mcDue}</span><span class="dt-lbl">MC 지연(4일+)</span></div>`;
+
+  let typeCards='';
+  Object.entries(groups).forEach(([type,d])=>{
+    const c=getC(type,false);
+    const dlines=d.lines.map(ll=>{
+      const mcTag = ll.mc ? `<span class="mc-tag ${ll.mc.cls}">MC+${ll.mc.days}d</span>` : `<span class="mc-tag mc-ok" style="opacity:.4;">-</span>`;
+      return `<div class="dline">
+        <div class="dline-name">${esc(ll.label)} <span class="dline-pd">P${ll.p} / ${ll.day}</span></div>
+        <div class="dline-well">${ll.well} well</div>
+        ${mcTag}
+      </div>`;
+    }).join('');
+    typeCards+=`<div class="dtype">
+      <div class="dtype-hd" style="background:${c.hbg};color:${c.ht};">
+        <span>${esc(type)}</span>
+        <span class="dh-r">${d.count}라인</span>
+      </div>
+      <div class="dtype-body">${dlines}</div>
+    </div>`;
+  });
+
+  el.innerHTML=`<div class="dash-card">
+    <div class="dash-top">
+      <div class="dash-ttl">현재 배양 현황</div>
+      <div class="dash-totals">${totals}${microBtn}</div>
+    </div>
+    <div class="dash-types">${typeCards}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+//  MICROSCOPE FILENAME GENERATOR
+// ══════════════════════════════════════════
+// "2026-06-23" → "260623"
+function ymd6(dateStr){
+  if(!dateStr) return '';
+  const p=dateStr.split('-');
+  if(p.length===3) return p[0].slice(2)+p[1].padStart(2,'0')+p[2].padStart(2,'0');
+  const d=new Date(dateStr);
+  return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+}
+
+// 특정 날짜 기준의 passage / day 를 로그를 역추적해서 계산
+function microStateAtDate(line, targetDate){
+  const tgt=new Date(targetDate); tgt.setHours(0,0,0,0);
+  const lls=logs.filter(l=>l.lineId===line.id && !isFin(l.action))
+                .sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(!lls.length) return { passage: line.passage, dayStr: calcDayStr(line, targetDate) };
+
+  const anchor = lls.find(lg=>isSeed(lg.action)) || lls[0];
+  let P=parseP(anchor.passage);
+  const dObj=parseD(anchor.dayInfo);
+  let baseD=dObj?dObj.base:0;
+  let isResd=baseD>0;
+  let periodStart=new Date(anchor.date);
+  if(dObj && dObj.diff>0) periodStart.setDate(periodStart.getDate()-dObj.diff);
+  periodStart.setHours(0,0,0,0);
+
+  lls.forEach(lg=>{
+    if(lg===anchor) return;
+    if(isSeed(lg.action)) return;
+    const d=new Date(lg.date); d.setHours(0,0,0,0);
+    if(d>=tgt) return;   // 촬영일 당일/이후의 Split·Reseeding 은 아직 미반영 (그날 찍은 사진은 처리 전 상태)
+    if((lg.action||'').includes('Split')){ P++; baseD=0; isResd=false; periodStart=d; }
+    else if(lg.action==='Reseeding'){
+      const diff=Math.max(0,Math.floor((d-periodStart)/86400000));
+      baseD+=diff; isResd=true; periodStart=d;
+    }
+  });
+
+  const diff=Math.max(0,Math.floor((tgt-periodStart)/86400000));
+  const dayStr=(baseD>0||isResd)?`d${baseD}+${diff}`:`d${diff}`;
+  return { passage:P, dayStr };
+}
+
+function buildMicroName(line, dateStr, mag){
+  const st=microStateAtDate(line,dateStr);
+  return `${ymd6(dateStr)}_${line.patientId}_${line.type}_p${st.passage}_${st.dayStr}_${mag}`;
+}
+
+function openMicroModal(){
+  const di=document.getElementById('microDate');
+  if(!di.value) di.valueAsDate=new Date();
+  renderMicroMagChips();
+  renderMicroList();
+  document.getElementById('microModal').classList.add('open');
+}
+function closeMicroModal(){ document.getElementById('microModal').classList.remove('open'); }
+
+function renderMicroMagChips(){
+  document.getElementById('microMagChips').innerHTML=ALL_MAGS.map(m=>{
+    const on=microMags.includes(m);
+    return `<span class="micro-mag-chip" onclick="toggleMag('${m}')"
+      style="border:1px solid ${on?'#3B82F6':'#CBD5E1'};background:${on?'#EFF6FF':'#fff'};color:${on?'#1D4ED8':'#94A3B8'};">${m}</span>`;
+  }).join('');
+}
+function toggleMag(m){
+  if(microMags.includes(m)) microMags=microMags.filter(x=>x!==m);
+  else microMags=ALL_MAGS.filter(x=> microMags.includes(x) || x===m);
+  renderMicroMagChips();
+  renderMicroList();
+}
+
+function renderMicroList(){
+  const el=document.getElementById('microList');
+  const dateStr=document.getElementById('microDate').value;
+  const active=lines.filter(l=>!l.isCompleted);
+  if(!active.length){ el.innerHTML='<div style="color:#94A3B8;font-size:.83rem;padding:8px 2px;">현재 진행 중인 배양 라인이 없습니다.</div>'; return; }
+  if(!dateStr){ el.innerHTML='<div style="color:#94A3B8;font-size:.83rem;padding:8px 2px;">날짜를 선택하세요.</div>'; return; }
+
+  let html='';
+  active.forEach(line=>{
+    const st=microStateAtDate(line,dateStr);
+    const c=getC(line.type,false);
+    const rows=microMags.map(mag=>{
+      const nm=buildMicroName(line,dateStr,mag);
+      return `<div class="micro-name" data-name="${esc(nm)}" onclick="copyText(this.dataset.name,this)">
+        <span class="mm-txt">${esc(nm)}</span>
+        <span class="mm-copy">복사</span>
+      </div>`;
+    }).join('') || '<div style="padding:7px 11px;color:#94A3B8;font-size:.78rem;">배율을 선택하세요.</div>';
+
+    html+=`<div class="micro-card">
+      <div class="micro-hd" style="background:${c.hbg};color:${c.ht};">
+        <span>[${esc(line.patientId)}_${esc(line.type)}]</span>
+        <span class="mh-r">
+          <span style="font-size:.78rem;font-weight:600;">P${st.passage} / ${esc(st.dayStr)}</span>
+          ${microMags.length?`<button class="micro-line-copy" data-line="${esc(line.id)}" onclick="event.stopPropagation();copyLineMicro(this.dataset.line,this)">라인 복사</button>`:''}
+        </span>
+      </div>
+      <div class="micro-body">${rows}</div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function copyLineMicro(lineId, btn){
+  const line=lines.find(l=>l.id===lineId);
+  if(!line) return;
+  const dateStr=document.getElementById('microDate').value;
+  const all=microMags.map(mag=>buildMicroName(line,dateStr,mag));
+  if(!all.length) return;
+  copyText(all.join('\n'),null);
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨!'; setTimeout(()=>btn.textContent=o,1100); }
+}
+
+function copyAllMicro(btn){
+  const dateStr=document.getElementById('microDate').value;
+  const active=lines.filter(l=>!l.isCompleted);
+  const all=[];
+  active.forEach(line=>{ microMags.forEach(mag=>{ all.push(buildMicroName(line,dateStr,mag)); }); });
+  if(!all.length) return alert('복사할 항목이 없습니다. (배율 또는 진행 중인 라인을 확인하세요)');
+  copyText(all.join('\n'),null);
+  if(btn){ const o=btn.textContent; btn.textContent='전체 복사됨!'; setTimeout(()=>btn.textContent=o,1200); }
+}
+
+function copyText(txt, elm){
+  const done=()=>{
+    if(elm){
+      const c=elm.querySelector('.mm-copy')||elm;
+      const old=c.textContent; c.textContent='복사됨!'; c.style.color='#059669';
+      setTimeout(()=>{c.textContent=old;c.style.color='';},1100);
+    }
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,cb){
+  const ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); if(cb) cb();
+}
+
+// ══════════════════════════════════════════
+//  STOCK BANNER
+// ══════════════════════════════════════════
+function renderStockBanner(){
+  const el=document.getElementById('stockBanner');
+  const pend = stockChecks.filter(sc => {
+    if (sc.ln2Done && sc.dbDone) return false;
+    let line = lines.find(l => l.id === sc.lineId);
+    if(!line) line = lines.find(l => `${l.patientId}_${l.type}` === sc.lineLabel);
+    if (line && line.isCompleted) return false; 
+    return true;
+  });
+
+  if(!pend.length){el.innerHTML='';return;}
+  const items=pend.map(sc=>`<div class="sc-item">
+    <div><span class="sc-lbl">${esc(sc.lineLabel)}</span> <span class="sc-sub">${sc.date} · ${sc.stocks}vial</span></div>
+    <label class="sc-chk ${sc.ln2Done?'done':''}" onclick="toggleSC('${sc.id}','ln2')">
+      <input type="checkbox" ${sc.ln2Done?'checked':''} onclick="event.stopPropagation();toggleSC('${sc.id}','ln2')"> LN2 tank 이동
+    </label>
+    <label class="sc-chk ${sc.dbDone?'done':''}" onclick="toggleSC('${sc.id}','db')">
+      <input type="checkbox" ${sc.dbDone?'checked':''} onclick="event.stopPropagation();toggleSC('${sc.id}','db')"> DB 업데이트
+    </label>
+  </div>`).join('');
+  el.innerHTML=`<div class="sc-card"><div class="sc-title">Stock 후처리 체크</div><div style="display:flex;flex-wrap:wrap;gap:7px;">${items}</div></div>`;
+}
+
+function toggleSC(id,field){
+  const sc=stockChecks.find(s=>s.id===id);if(!sc) return;
+  if(field==='ln2') sc.ln2Done=!sc.ln2Done;
+  if(field==='db')  sc.dbDone =!sc.dbDone;
+  saveData();renderStockBanner();
+}
+
+// ══════════════════════════════════════════
+//  RENDER TIMELINES
+// ══════════════════════════════════════════
+function renderTimelines(containerId,showDone){
+  const el=document.getElementById(containerId);
+  el.innerHTML='';
+  const filtered=lines.filter(l=>!!l.isCompleted===showDone);
+  if(!filtered.length){el.innerHTML='<div style="color:#94A3B8;font-size:.81rem;padding:5px 0;">없음</div>';return;}
+
+  filtered.forEach(line=>{
+    const lgs=logs.filter(lg=>lg.lineId===line.id).sort((a,b)=>{
+      const af=isFin(a.action),bf=isFin(b.action);
+      if(af&&!bf) return -1;if(!af&&bf) return 1;
+      return new Date(b.date)-new Date(a.date);
+    });
+    const c=getC(line.type,line.isCompleted);
+    let rows='';
+    lgs.forEach(lg=>{
+      rows+=`<tr>
+        <td style="color:var(--sub)">${lg.date}</td>
+        <td><span class="badge ${badgeCls(lg.action)}">${esc(lg.action)}</span></td>
+        <td><span class="pb ${pCls(lg.passage)}">P${lg.passage}</span> <span style="color:var(--sub);font-size:.75rem;">/ ${lg.dayInfo||'-'}</span></td>
+        <td>${esc(lg.details||'-')}</td>
+        <td style="color:#059669;font-weight:700">${lg.finalWells?lg.finalWells+' well':'-'}</td>
+        <td style="color:#BE185D;font-weight:700">${lg.stocks?lg.stocks+' vial':'-'}</td>
+        <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
+        <td style="text-align:center;"><button class="tbl-btn" onclick="openLogModal('${lg.id}')">수정</button></td>
+      </tr>`;
+    });
+    const table=`<table><thead><tr>
+      <th style="width:10%">Date</th><th style="width:12%">Action</th>
+      <th style="width:13%">P / D</th><th style="width:10%">Ratio</th>
+      <th style="width:7%">Well</th><th style="width:7%">Stock</th>
+      <th style="width:33%">Memo</th><th style="width:8%;text-align:center;">Edit</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+
+    const bid='tl_'+line.id;
+    const maxH=showDone?'0px':'9999px';
+
+    el.innerHTML+=`<div class="tl-wrap">
+      <div class="tl-hdr" style="background:${c.hbg};color:${c.ht};${showDone?'cursor:pointer;':''}"
+           ${showDone?`onclick="toggleTL('${bid}')"`:''}>
+        <div class="tl-meta">
+          ${showDone?'<span style="font-size:.79rem;opacity:.6;">&#9654;</span>':''}
+          <span style="font-size:.88rem;">[${esc(line.patientId)}_${esc(line.type)}]</span>
+          <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
+          <span style="font-size:.8rem;">/ ${calcDayStr(line)}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+          ${!showDone?`<button class="btn btn-fin" onclick="completeLine('${line.id}')">배양 완료</button>`:''}
+          <button class="btn btn-edt" onclick="editLine('${line.id}')" style="${showDone?'height:26px;font-size:.74rem;':''}">라인 수정</button>
+        </div>
+      </div>
+      <div id="${bid}" class="tl-body ${showDone?'col':''}" style="max-height:${maxH};">${table}</div>
+    </div>`;
+  });
+}
+
+function toggleTL(id){
+  const el=document.getElementById(id);if(!el) return;
+  if(el.classList.contains('col')){
+    el.classList.remove('col');el.style.maxHeight=el.scrollHeight+'px';
+    el.addEventListener('transitionend',()=>{if(!el.classList.contains('col'))el.style.maxHeight='9999px';},{once:true});
+  } else {
+    el.style.maxHeight=el.scrollHeight+'px';
+    requestAnimationFrame(()=>{el.classList.add('col');el.style.maxHeight='0px';});
+  }
+}
+
+function toggleArch(){
+  archOpen=!archOpen;
+  document.getElementById('doneTL').style.display=archOpen?'block':'none';
+  document.getElementById('archRow').classList.toggle('arch-open',archOpen);
+}
+
+function renderLineList(){
+  const el=document.getElementById('lineList');
+  el.innerHTML='<div style="font-size:.85rem;font-weight:700;margin:10px 0 7px;">등록된 라인 목록</div>';
+  const active=lines.filter(l=>!l.isCompleted);
+  const done  =lines.filter(l=> l.isCompleted);
+  [...active,...done].forEach(l=>{
+    const c=getC(l.type,l.isCompleted);
+    el.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:6px 3px;border-bottom:1px solid #E2E8F0;align-items:center;gap:5px;flex-wrap:wrap;">
+      <span style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd};padding:2px 9px;border-radius:4px;font-size:.81rem;font-weight:600;">
+        ${esc(l.patientId)}_${esc(l.type)}${l.isCompleted?' (완료)':''}
+      </span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-edt" style="height:27px;font-size:.74rem;" onclick="editLine('${l.id}')">수정</button>
+        <button class="btn btn-del" style="height:27px;font-size:.74rem;" onclick="deleteLine('${l.id}')">삭제</button>
+      </div>
+    </div>`;
+  });
+}
+
+function updateUI(){
+  rebuildColors();
+  const sel=document.getElementById('lineSelect');
+  const prev=sel.value;
+  sel.innerHTML='<option value="">-- 라인 선택 --</option>';
+  lines.filter(l=>!l.isCompleted).forEach(l=>{
+    const o=document.createElement('option');
+    o.value=l.id;o.textContent=`${l.patientId}_${l.type} (P${l.passage})`;
+    sel.appendChild(o);
+  });
+  if(prev) sel.value=prev;
+  renderTimelines('activeTL',false);
+  renderTimelines('doneTL',true);
+  renderLineList();
+  renderDash();
+  renderStockBanner();
+  if(document.getElementById('microModal').classList.contains('open')) renderMicroList();
+  const dc=lines.filter(l=>l.isCompleted).length;
+  document.getElementById('archCount').textContent=dc?`(${dc}개)`:'';
+  saveData();
+}
+
+function saveData(){
+  localStorage.setItem('orgLinesV2',  JSON.stringify(lines));
+  localStorage.setItem('orgLogsV2',   JSON.stringify(logs));
+  localStorage.setItem('orgStockChks',JSON.stringify(stockChecks));
+}
+
+function onActChange(){
+  document.getElementById('stockInline').style.display=
+    document.getElementById('logAction').value==='Stock 제작'?'block':'none';
+}
+
+let bulkDates=[];
+function addBulkDate(){const d=document.getElementById('logDate').value;if(d&&!bulkDates.includes(d)){bulkDates.push(d);renderBulkTags();}}
+function removeBulkDate(d){bulkDates=bulkDates.filter(x=>x!==d);renderBulkTags();}
+function renderBulkTags(){
+  document.getElementById('bulkTags').innerHTML=
+    bulkDates.map(d=>`<span class="dtag">${d}<span class="dtx" onclick="removeBulkDate('${d}')">x</span></span>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  SYNC LINE STATE (최신 로그를 바탕으로 라인(마스터)의 현재 상태만 동기화)
+// ══════════════════════════════════════════
+function syncLineState(line) {
+  if (line.isCompleted) return;
+  const rel = logs.filter(l => l.lineId === line.id).sort((a, b) => new Date(a.date) - new Date(b.date));
+  if (rel.length === 0) return;
+  
+  const last = rel[rel.length - 1];
+  let curP = parseP(last.passage);
+  const dObj = parseD(last.dayInfo);
+  let curBase = dObj ? dObj.base : 0;
+  let isResd = curBase > 0;
+  let curStartDt = new Date(last.date);
+  
+  if (dObj && dObj.diff > 0) {
+      curStartDt.setDate(curStartDt.getDate() - dObj.diff);
+  }
+
+  // 액션 처리 '이후'의 상태를 미래를 위해 라인에 세팅
+  if ((last.action || '').includes('Split')) {
+      curP++;
+      curBase = 0;
+      isResd = false;
+      curStartDt = new Date(last.date);
+  } else if (last.action === 'Reseeding') {
+      if (dObj) curBase += dObj.diff;
+      isResd = true;
+      curStartDt = new Date(last.date);
+  }
+
+  line.passage = curP;
+  line.baseDay = curBase;
+  line.isReseeded = isResd;
+  try { line.startDate = curStartDt.toISOString(); } 
+  catch(e) { line.startDate = new Date(last.date).toISOString(); }
+}
+
+// ══════════════════════════════════════════
+//  RECALC LOGS FOR LINE (강력한 정방향 재계산 엔진 - 사용자가 명시적 요청시만 동작)
+// ══════════════════════════════════════════
+function recalcLogsForLine(lineId) {
+  const line = lines.find(l=>l.id===lineId);
+  if(!line) return;
+
+  const lls = logs
+    .filter(l=>l.lineId===lineId)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  if(!lls.length) return;
+
+  let currentP = 0;
+  let currentBaseD = 0;
+  let isResd = false;
+  let currentStartDt = new Date();
+
+  // 1. 최초 기준점 잡기
+  const seedLog = lls.find(lg => isSeed(lg.action));
+  if (seedLog) {
+      currentP = parseP(seedLog.passage);
+      currentStartDt = new Date(seedLog.date);
+      const dObj = parseD(seedLog.dayInfo);
+      if (dObj && dObj.base > 0) {
+          currentBaseD = dObj.base;
+          isResd = true;
+      }
+  } else {
+      const first = lls.find(lg => !isFin(lg.action)) || lls[0];
+      currentP = parseP(first.passage);
+      const di = parseD(first.dayInfo);
+      currentBaseD = di ? di.base : 0;
+      isResd = currentBaseD > 0;
+      currentStartDt = new Date(first.date);
+      if (di && di.diff > 0) {
+          currentStartDt.setDate(currentStartDt.getDate() - di.diff);
+      }
+  }
+  currentStartDt.setHours(0,0,0,0);
+
+  // 2. 타임라인 따라가며 P/D 덮어씌우기 (로그 저장 -> 다음 로그를 위해 상태 전진)
+  lls.forEach(lg => {
+      if (isSeed(lg.action)) return;
+      if (isFin(lg.action)) {
+          lg.passage = currentP;
+          lg.dayInfo = 'END';
+          return;
+      }
+
+      // [핵심] 현재까지 누적된 상태를 해당 로그에 먼저 부여함! (Split 이면 쪼개기 직전의 P/D가 찍힘)
+      lg.passage = currentP;
+      const dt = new Date(lg.date);
+      dt.setHours(0,0,0,0);
+      const diff = Math.max(0, Math.floor((dt - currentStartDt) / 86400000));
+      lg.dayInfo = (currentBaseD > 0 || isResd) ? `d${currentBaseD}+${diff}` : `d${diff}`;
+
+      // [상태 전진] 액션 완료 후, 다음 액션을 위해 상태를 진화시킴
+      if ((lg.action || '').includes('Split')) {
+          currentP++;
+          currentBaseD = 0;
+          isResd = false;
+          currentStartDt = new Date(lg.date);
+          currentStartDt.setHours(0,0,0,0);
+      } else if (lg.action === 'Reseeding') {
+          currentBaseD += diff;
+          isResd = true;
+          currentStartDt = new Date(lg.date);
+          currentStartDt.setHours(0,0,0,0);
+      }
+  });
+
+  // 3. 최신화된 결괏값을 라인(마스터)에 동기화
+  syncLineState(line);
+}
+
+// ══════════════════════════════════════════
+//  SAVE DAILY LOG
+// ══════════════════════════════════════════
+function saveDailyLog(){
+  const lineId=document.getElementById('lineSelect').value;
+  const action=document.getElementById('logAction').value;
+  const det   =document.getElementById('logDet').value.trim();
+  const wells =document.getElementById('logWells').value;
+  const stocks=document.getElementById('logStocks').value;
+  const memo  =document.getElementById('logMemo').value;
+  const dates =bulkDates.length>0?[...bulkDates]:[document.getElementById('logDate').value];
+  if(!lineId||!dates.length) return alert('라인과 날짜를 확인하세요.');
+
+  dates.sort().forEach(date=>{
+    const line=lines.find(l=>l.id===lineId);
+    
+    // (1) 현재 라인의 상태를 긁어와서, 일단 그 상태 그대로 로그로 저장!
+    const curP = line.passage;
+    const curDStr = calcDayStr(line, date);
+    logs.push({id:uid(),lineId,date,action,passage:curP,dayInfo:curDStr,details:det,finalWells:wells,stocks,memo});
+
+    // (2) 그 액션이 상태를 바꾸는 액션(Split/Reseeding)이라면, '다음 추가될 로그'를 위해 라인의 정보를 진화시킴
+    if (action.includes('Split')) {
+        line.passage++;
+        line.baseDay = 0;
+        line.isReseeded = false;
+        line.startDate = isoD(date);
+    } else if (action === 'Reseeding') {
+        const s = new Date(line.startDate), ld = new Date(date);
+        s.setHours(0,0,0,0); ld.setHours(0,0,0,0);
+        line.baseDay += Math.floor((ld - s) / 86400000);
+        line.isReseeded = true;
+        line.startDate = isoD(date);
+    }
+    
+    if(action==='Stock 제작'&&stocks&&parseInt(stocks)>0){
+      const ln=lines.find(l=>l.id===lineId);
+      stockChecks.push({id:uid(),lineId:lineId, lineLabel:`${ln.patientId}_${ln.type}`,date,stocks,ln2Done:false,dbDone:false});
+    }
+  });
+
+  bulkDates=[];renderBulkTags();
+  ['logDet','logWells','logStocks','logMemo'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('chkLN2').checked=false;
+  document.getElementById('chkDB').checked=false;
+  document.getElementById('stockInline').style.display='none';
+  document.getElementById('logAction').value='Media Change';
+  updateUI();previewDay();
+}
+
+// ══════════════════════════════════════════
+//  SAVE LINE (라인 수정)
+// ══════════════════════════════════════════
+function saveLine(){
+  const id   =document.getElementById('elId').value;
+  const pId  =document.getElementById('elPid').value.trim();
+  const type =document.getElementById('elType').value.trim();
+  const p    =parseInt(document.getElementById('elP').value)||0;
+  const baseD=parseInt(document.getElementById('elBase').value)||0;
+  const wells=document.getElementById('elWells').value;
+  const start=document.getElementById('elStart').value;
+  if(!pId||!type||!start) return alert('필수 정보를 입력하세요.');
+
+  const dayStr = baseD>0 ? `d${baseD}+0` : 'd0';
+
+  if(id){
+    const idx=lines.findIndex(l=>l.id===id);
+    lines[idx].patientId = pId;
+    lines[idx].type = type;
+    lines[idx].initialWells = wells;
+    
+    let seed=logs.find(l=>l.lineId===id&&isSeed(l.action));
+    if(seed){
+      seed.date=start;
+      seed.passage=p;
+      seed.finalWells=wells;
+      seed.dayInfo=dayStr;
+    } else {
+      logs.push({id:uid()+'_sd',lineId:id,date:start,action:'Seeded',
+        passage:p,dayInfo:dayStr,details:'',finalWells:wells||'',stocks:'',memo:'수동 추가'});
+    }
+    recalcLogsForLine(id);
+  } else {
+    const nl={id:uid(),patientId:pId,type,passage:p,baseDay:baseD,
+      isReseeded:(baseD>0),startDate:isoD(start),initialWells:wells,isCompleted:false};
+    lines.push(nl);
+    
+    logs.push({id:uid()+'_sd',lineId:nl.id,date:start,action:'Seeded',
+      passage:p,dayInfo:dayStr,details:'',finalWells:wells||'',stocks:'',memo:'최초 seeding'});
+  }
+  resetLineForm();updateUI();
+}
+
+function editLine(id){
+  const l=lines.find(x=>x.id===id);
+  const lgs=logs.filter(lg=>lg.lineId===id).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  
+  let startP = 0;
+  let startBase = 0;
+  let startWells = l.initialWells || '';
+  let startDt;
+  
+  try { startDt = l.startDate ? l.startDate.split('T')[0] : ''; } catch(e) { startDt = ''; }
+
+  const seedLog = lgs.find(lg=>isSeed(lg.action));
+  if(seedLog){
+    startP = parseP(seedLog.passage);
+    const dObj = parseD(seedLog.dayInfo);
+    startBase = dObj ? dObj.base : 0;
+    startWells = seedLog.finalWells || '';
+    startDt = seedLog.date;
+  } else if(lgs.length){
+    const first = lgs.find(lg=>!isFin(lg.action)) || lgs[0];
+    startP = parseP(first.passage);
+    const dObj = parseD(first.dayInfo);
+    startBase = dObj ? dObj.base : 0;
+    if(dObj && dObj.diff > 0){
+       let d = new Date(first.date);
+       d.setDate(d.getDate() - dObj.diff);
+       try { startDt = d.toISOString().split('T')[0]; } catch(e){}
+    } else {
+       startDt = first.date;
+    }
+  }
+
+  if(!startDt) startDt = today();
+
+  document.getElementById('elId').value   =l.id;
+  document.getElementById('elPid').value  =l.patientId;
+  document.getElementById('elType').value =l.type;
+  document.getElementById('elP').value    =startP;
+  document.getElementById('elBase').value =startBase;
+  document.getElementById('elWells').value=startWells;
+  document.getElementById('elStart').value=startDt;
+  openLineModal();
+}
+
+function completeLine(id){
+  const m=prompt('완료 처리하시겠습니까? 메모:');if(m===null) return;
+  const line=lines.find(l=>l.id===id);
+  const t=today(),ds=calcDayStr(line,t);
+  line.isCompleted=true;line.finishDate=t;line.finishDayStr=ds;
+  logs.push({id:uid(),lineId:id,date:t,action:'Finish (완료)',passage:line.passage,
+    dayInfo:ds,details:'',finalWells:'',stocks:'',memo:m||'실험 종료'});
+  updateUI();
+}
+
+function deleteLine(id){
+  if(!confirm('라인과 관련된 모든 로그가 삭제됩니다. 계속하시겠습니까?')) return;
+  lines=lines.filter(l=>l.id!==id);logs=logs.filter(l=>l.lineId!==id);updateUI();
+}
+
+// ══════════════════════════════════════════
+//  LOG EDIT MODAL
+// ══════════════════════════════════════════
+function openLogModal(id){
+  const lg=logs.find(l=>l.id===id);
+  document.getElementById('eid').value   =id;
+  document.getElementById('eDate').value =lg.date;
+  const sel=document.getElementById('eAct');
+  if(![...sel.options].some(o=>o.value===lg.action)) sel.add(new Option(lg.action,lg.action));
+  sel.value=lg.action;
+  
+  document.getElementById('eP').value    =lg.passage;
+  document.getElementById('eD').value    =lg.dayInfo||'';
+  document.getElementById('eDet').value  =lg.details||'';
+  document.getElementById('eWells').value=lg.finalWells||'';
+  document.getElementById('eStocks').value=lg.stocks||'';
+  document.getElementById('eMemo').value =lg.memo||'';
+  document.getElementById('logModal').classList.add('open');
+}
+
+function updateLog(doRecalc){
+  const id =document.getElementById('eid').value;
+  const idx=logs.findIndex(l=>l.id===id);
+  logs[idx].date      =document.getElementById('eDate').value;
+  logs[idx].action    =document.getElementById('eAct').value;
+  logs[idx].passage   =parseP(document.getElementById('eP').value);
+  logs[idx].dayInfo   =document.getElementById('eD').value;
+  logs[idx].details   =document.getElementById('eDet').value;
+  logs[idx].finalWells=document.getElementById('eWells').value;
+  logs[idx].stocks    =document.getElementById('eStocks').value;
+  logs[idx].memo      =document.getElementById('eMemo').value;
+  
+  if(doRecalc) {
+      recalcLogsForLine(logs[idx].lineId);
+  } else {
+      const line = lines.find(l => l.id === logs[idx].lineId);
+      if (line) syncLineState(line); 
+  }
+  
+  closeLogModal();updateUI();
+}
+
+function deleteLog(){
+  if(!confirm('이 기록을 삭제하시겠습니까?')) return;
+  const id=document.getElementById('eid').value;
+  const lineId=logs.find(l=>l.id===id)?.lineId;
+  logs=logs.filter(l=>l.id!==id);
+  if(lineId) {
+     const line = lines.find(l => l.id === lineId);
+     if (line) syncLineState(line);
+  }
+  closeLogModal();updateUI();
+}
+
+function previewDay(){
+  const lineId=document.getElementById('lineSelect').value;
+  const pr=document.getElementById('prevArea');
+  if(!lineId){pr.textContent='라인을 선택하면 P/D 상태가 미리 계산됩니다.';return;}
+  const line=lines.find(l=>l.id===lineId);
+  pr.textContent=`현재 상태: P${line.passage} / ${calcDayStr(line,document.getElementById('logDate').value)}`;
+}
+document.getElementById('logDate').addEventListener('change',previewDay);
+
+function openLineModal(){updateUI();document.getElementById('lineModal').classList.add('open');}
+function closeLineModal(){document.getElementById('lineModal').classList.remove('open');resetLineForm();}
+function closeLogModal(){document.getElementById('logModal').classList.remove('open');}
+function resetLineForm(){
+  ['elId','elPid','elType'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('elP').value=0;document.getElementById('elBase').value=0;
+  document.getElementById('elWells').value=0;document.getElementById('elStart').valueAsDate=new Date();
+}
+['lineModal','logModal','microModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target===document.getElementById(id)) document.getElementById(id).classList.remove('open');
+  });
+});
+
+// ══════════════════════════════════════════
+//  CSV EXPORT
+// ══════════════════════════════════════════
+function exportCSV(){
+  let csv='\uFEFFDate,Patient,Type,Action,P,D,Details,Final Wells,Stocks,Memo\n';
+  logs.sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(lg=>{
+    const line=lines.find(l=>l.id===lg.lineId);
+    const pid =line?line.patientId:'Unknown';
+    const typ =line?line.type:'';
+    const q=s=>`"${String(s||'').replace(/"/g,'""')}"`;
+    csv+=`${lg.date},${q(pid)},${q(typ)},${q(lg.action)},P${lg.passage},${lg.dayInfo||''},${q(lg.details)},${lg.finalWells||''},${lg.stocks||''},${q(lg.memo)}\n`;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`Organoid_Log_${today()}.csv`;a.click();
+}
+
+// ══════════════════════════════════════════
+//  CSV IMPORT
+// ══════════════════════════════════════════
+function parseCSVRow(str){
+  const res=[];let cur='';let inQ=false;
+  for(let i=0;i<str.length;i++){
+    const c=str[i];
+    if(inQ){if(c==='"'){if(str[i+1]==='"'){cur+='"';i++;}else inQ=false;}else cur+=c;}
+    else{if(c==='"')inQ=true;else if(c===','){res.push(cur);cur='';}else cur+=c;}
+  }
+  res.push(cur);return res;
+}
+
+function splitPatientType(raw){
+  let depth=0, splitAt=-1;
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i];
+    if(ch==='(') depth++;
+    else if(ch===')') depth=Math.max(0,depth-1);
+    else if(ch==='_'&&depth===0) splitAt=i;
+  }
+  if(splitAt<0){
+    splitAt=raw.lastIndexOf('_');
+  }
+  if(splitAt<0) return null;
+  return {pid:raw.substring(0,splitAt).trim(), type:raw.substring(splitAt+1).trim()};
+}
+
+const KNOWN_ACTIONS=['Media Change','Split','Reseeding','Pellet 제작','Stock 제작','Observation','Seeded','Initial Seeding','Finish (완료)','Finish'];
+
+function importCSV(event){
+  const file=event.target.files[0];if(!file) return;
+  if(lines.length||logs.length){
+    if(!confirm('CSV 복원은 기존 데이터를 모두 지우고 새로 불러옵니다.\n(같은 파일을 여러 번 복원해도 중복되지 않습니다.)\n계속할까요?')){
+      document.getElementById('csvFile').value='';return;
+    }
+  }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    let txt=e.target.result;
+    if(txt.charCodeAt(0)===0xFEFF) txt=txt.substr(1);
+    const rows=txt.split(/\r?\n/).filter(r=>r.trim());
+    if(!rows.length){alert('빈 파일입니다.');return;}
+
+    const hdr=parseCSVRow(rows[0]).map(h=>h.trim().toLowerCase());
+    const hasSeparate = hdr.includes('patient') && hdr.includes('type');
+    const hasVessel   = hdr.includes('vessel');
+    const idxOf=name=>hdr.indexOf(name);
+    let CI;
+    if(hasSeparate){
+      CI={date:idxOf('date'),patient:idxOf('patient'),type:idxOf('type'),
+          action:idxOf('action'),p:idxOf('p'),d:idxOf('d'),
+          details:idxOf('details'),wells:hdr.indexOf('final wells')>=0?hdr.indexOf('final wells'):idxOf('wells'),
+          stocks:idxOf('stocks'),memo:idxOf('memo')};
+    } else {
+      CI={date:0,pt:1,action:2,p:3,d:4,
+          vessel:hasVessel?5:-1,details:hasVessel?6:5,
+          wells:hasVessel?7:6,stocks:hasVessel?8:7,memo:hasVessel?9:8};
+    }
+
+    const recs=[];
+    for(let i=1;i<rows.length;i++){
+      let r=parseCSVRow(rows[i]);
+      if(r.length<4) continue;
+      let dateVal,pId,type,action,pRaw,dRaw,details,wells,stocks,memo;
+
+      if(hasSeparate){
+        dateVal=(r[CI.date]||'').trim();
+        pId    =(r[CI.patient]||'').trim();
+        type   =(r[CI.type]||'').trim();
+        action =(r[CI.action]||'').trim();
+        pRaw   =(r[CI.p]||'').trim();
+        dRaw   =(r[CI.d]||'').trim();
+        details=(r[CI.details]||'').trim();
+        wells  =(r[CI.wells]||'').trim();
+        stocks =(r[CI.stocks]||'').trim();
+        memo   =(r[CI.memo]||'').trim();
+      } else {
+        let ptEnd=CI.pt;
+        while(ptEnd+1<r.length && !KNOWN_ACTIONS.includes((r[ptEnd+1]||'').trim())) ptEnd++;
+        const ptRaw=r.slice(CI.pt,ptEnd+1).join(',').trim();
+        const shift=ptEnd-CI.pt;
+        dateVal=(r[CI.date]||'').trim();
+        action =(r[CI.action+shift]||'').trim();
+        pRaw   =(r[CI.p+shift]||'').trim();
+        dRaw   =(r[CI.d+shift]||'').trim();
+        details=(r[CI.details+shift]||'').trim();
+        wells  =(r[CI.wells+shift]||'').trim();
+        stocks =(r[CI.stocks+shift]||'').trim();
+        memo   =(r[CI.memo+shift]||'').trim();
+        if(!ptRaw||ptRaw==='Unknown') continue;
+        const sp=splitPatientType(ptRaw);
+        if(!sp) continue;
+        pId=sp.pid; type=sp.type;
+      }
+      if(!dateVal||!pId||!type) continue;
+      if(details==='라인 등록') details='';
+      recs.push({date:dateVal,pId,type,action,passage:parseP(pRaw),
+        dayInfo:dRaw||'',details,wells,stocks,memo,_t:new Date(dateVal).getTime()});
+    }
+
+    recs.sort((a,b)=>a._t-b._t);
+
+    lines=[]; logs=[]; stockChecks=[];
+    const openLine={};
+
+    recs.forEach(rec=>{
+      const key=rec.pId+'||'+rec.type;
+      let line=openLine[key];
+
+      if(!line){
+        line={id:'imp_'+uid(),patientId:rec.pId,type:rec.type,
+          passage:rec.passage,baseDay:0,isReseeded:false,
+          startDate:isoD(rec.date),initialWells:rec.wells,isCompleted:false};
+        lines.push(line);
+        openLine[key]=line;
+      }
+
+      const dup=logs.find(l=>l.lineId===line.id&&l.date===rec.date&&l.action===rec.action&&l.passage===rec.passage&&l.dayInfo===rec.dayInfo);
+      if(!dup){
+        logs.push({id:uid(),lineId:line.id,date:rec.date,action:rec.action,
+          passage:rec.passage,dayInfo:rec.dayInfo||'d0',
+          details:rec.details,finalWells:rec.wells,stocks:rec.stocks,memo:rec.memo});
+        
+        if(rec.action==='Stock 제작'&&rec.stocks&&parseInt(rec.stocks)>0){
+          stockChecks.push({id:uid(), lineId:line.id, lineLabel:`${rec.pId}_${rec.type}`,date:rec.date,
+            stocks:rec.stocks,ln2Done:false,dbDone:false});
+        }
+      }
+
+      if(isFin(rec.action)){
+        line.isCompleted=true;
+        line.finishDate=rec.date;
+        line.finishDayStr=(rec.dayInfo&&rec.dayInfo!=='END')?rec.dayInfo:'END';
+        openLine[key]=null;
+      }
+    });
+
+    // ── 라인의 "현재 최신 상태" 오류 강제 동기화 ──
+    lines.forEach(line => {
+      if(line.isCompleted) {
+        const rel = logs.filter(l => l.lineId === line.id).sort((a, b) => new Date(a.date) - new Date(b.date));
+        if(rel.length) line.passage = parseP(rel[rel.length-1].passage);
+      } else {
+        syncLineState(line);
+      }
+    });
+
+    ensureSeedLogs(true);
+    updateUI();
+    alert(`CSV 복원 완료. (모든 P/D 값은 CSV 원본 데이터를 100% 따릅니다.)`);
+    document.getElementById('csvFile').value='';
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════
+//  CLEAN BROKEN LINES
+// ══════════════════════════════════════════
+function cleanBroken(){
+  const KNOWN=['Media Change','Split','Reseeding','Pellet 제작','Stock 제작','Observation','Seeded','Initial Seeding','Finish (완료)','Finish'];
+  const isBrokenLine=l=>{
+    if(!l.type) return true;
+    if(/[()]/.test(l.type)) return true;
+    const opens=(l.patientId.match(/\(/g)||[]).length;
+    const closes=(l.patientId.match(/\)/g)||[]).length;
+    if(opens!==closes) return true;
+    return false;
+  };
+  const broken=lines.filter(isBrokenLine);
+  const strayLogs=logs.filter(lg=>{
+    const a=(lg.action||'').trim();
+    return a && !KNOWN.some(k=>a===k||a.includes(k));
+  });
+
+  if(!broken.length && !strayLogs.length){
+    alert('정리할 깨진 라인이 없습니다.');return;
+  }
+  const names=broken.map(l=>`${l.patientId}_${l.type}`).join(', ');
+  if(!confirm(`깨진 라인 ${broken.length}개${names?' ('+names+')':''}와 비정상 로그 ${strayLogs.length}개를 삭제합니다.\n\n삭제 후 원본 CSV를 다시 [CSV 복원] 하면 정상 복구됩니다. 계속할까요?`)) return;
+
+  const brokenIds=new Set(broken.map(l=>l.id));
+  lines=lines.filter(l=>!brokenIds.has(l.id));
+  logs=logs.filter(lg=>!brokenIds.has(lg.lineId));
+  const strayIds=new Set(strayLogs.map(l=>l.id));
+  logs=logs.filter(lg=>!strayIds.has(lg.id));
+  updateUI();
+  alert('정리 완료. 이제 원본 CSV를 다시 복원하세요.');
+}
+
+// ══════════════════════════════════════════
+//  ENSURE SEED LOGS
+// ══════════════════════════════════════════
+function ensureSeedLogs(skipCreate){
+  lines.forEach(line=>{
+    logs.forEach(lg=>{
+      if(lg.lineId===line.id && lg.action==='Initial Seeding'){
+        lg.action='Seeded';
+      }
+    });
+    const seedLogs=logs
+      .filter(l=>l.lineId===line.id && l.action==='Seeded')
+      .sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+    if(seedLogs.length>1){
+      const keep=seedLogs[0].id;
+      logs=logs.filter(l=> !(l.lineId===line.id && l.action==='Seeded' && l.id!==keep) );
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+//  BOOT 
+// ══════════════════════════════════════════
+logs.forEach(lg=>{
+  if(typeof lg.passage==='string') lg.passage=parseP(lg.passage);
+  if(lg.passage===null||lg.passage===undefined){
+    const line=lines.find(l=>l.id===lg.lineId);
+    lg.passage=line?parseP(line.passage):0;
+  }
+  if(lg.action==='Initial Seeding') lg.action='Seeded';
+  if(lg.details==='라인 등록') lg.details='';
+});
+lines.forEach(line=>{
+  if(typeof line.passage==='string') line.passage=parseP(line.passage);
+  if(!line.passage&&line.passage!==0) line.passage=0;
+  if(line.isCompleted&&!line.finishDate){
+    const fl=logs.filter(l=>l.lineId===line.id&&isFin(l.action)).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+    if(fl){line.finishDate=fl.date;line.finishDayStr=fl.dayInfo||'END';}
+  }
+  
+  syncLineState(line);
+});
+
+ensureSeedLogs(true);
+updateUI();
+</script>
+</body>
+</html>
